@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Market Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6200EE; /* Deep Purple */
+            --primary-light: #BB86FC;
+            --secondary-color: #03DAC6; /* Teal */
+            --background-color: #F8F9FA; /* Light Gray */
+            --surface-color: #FFFFFF; /* White */
+            --text-color: #333333;
+            --text-light: #666666;
+            --danger-color: #CF6679; /* Red */
+            --success-color: #03DAC6; /* Teal */
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: var(--surface-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .admin-app-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .admin-app-card {
+            background-color: var(--background-color);
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .admin-app-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+
+        .admin-app-card .app-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .admin-app-card img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 20%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .admin-app-card .app-details h3 {
+            margin: 0;
+            font-size: 1.4em;
+            color: var(--primary-color);
+        }
+        .admin-app-card .app-details p {
+            margin: 5px 0 0;
+            font-size: 0.9em;
+            color: var(--text-light);
+        }
+
+        .admin-app-card .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .admin-app-card .actions button {
+            flex-grow: 1;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .admin-app-card .actions .edit-btn {
+            background-color: var(--primary-light);
+            color: white;
+        }
+        .admin-app-card .actions .edit-btn:hover {
+            background-color: var(--primary-color);
+        }
+        .admin-app-card .actions .delete-btn {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        .admin-app-card .actions .delete-btn:hover {
+            background-color: #A03D4C;
+        }
+
+        /* Modal for Editing App */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(3px);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--surface-color);
+            margin: auto;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .close-button {
+            color: var(--text-light);
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: var(--primary-color);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .modal-content h2 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+
+        .modal-content label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .modal-content input[type="text"],
+        .modal-content input[type="number"],
+        .modal-content textarea {
+            width: calc(100% - 24px); /* Account for padding */
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1em;
+            box-sizing: border-box;
+            background-color: var(--background-color);
+            transition: border-color 0.3s ease;
+        }
+        .modal-content input[type="text"]:focus,
+        .modal-content input[type="number"]:focus,
+        .modal-content textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(98, 0, 238, 0.2);
+            outline: none;
+        }
+        .modal-content textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        #editScreenshotUrlContainer, #editKeywordInputContainer {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+            background-color: var(--background-color);
+            padding: 10px;
+            border-radius: var(--border-radius);
+            border: 1px solid #eee;
+        }
+
+        #editScreenshotUrlContainer input, #editKeywordInputContainer input {
+            flex-grow: 1;
+            min-width: 150px;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        #editScreenshotUrlContainer button, #editKeywordInputContainer button {
+            background-color: var(--primary-light);
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background-color 0.3s ease;
+        }
+        #editScreenshotUrlContainer button:hover, #editKeywordInputContainer button:hover {
+            background-color: var(--primary-color);
+        }
+
+        .modal-content button[type="submit"] {
+            background-color: var(--success-color);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: var(--border-radius);
+            margin-top: 20px;
+            font-size: 1.1em;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            width: 100%;
+        }
+        .modal-content button[type="submit"]:hover {
+            background-color: #02a89a;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            .admin-app-list {
+                grid-template-columns: 1fr;
+            }
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>App Market Admin Panel</h1>
+
+        <div class="admin-app-list" id="adminAppList">
+            <!-- Admin app cards will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Edit App Modal -->
+    <div id="editAppModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeEditModal()">&times;</span>
+            <h2>Edit App</h2>
+            <form id="editAppForm">
+                <input type="hidden" id="editAppId">
+
+                <label for="editAppName">App Name</label>
+                <input type="text" id="editAppName" required>
+
+                <label for="editAppLogoUrl">Logo URL</label>
+                <input type="text" id="editAppLogoUrl" required>
+
+                <label for="editAppApkUrl">APK File URL</label>
+                <input type="text" id="editAppApkUrl" required>
+
+                <label for="editAppApkSize">APK Size (MB)</label>
+                <input type="number" id="editAppApkSize" step="0.1" required>
+
+                <label for="editAppDownloads">Downloads</label>
+                <input type="number" id="editAppDownloads" step="1" required>
+
+                <label>Screenshots URLs (1 to 7):</label>
+                <div id="editScreenshotUrlContainer">
+                    <!-- Screenshot inputs will be populated here -->
+                </div>
+                <button type="button" onclick="addEditScreenshotInput()" style="margin-bottom: 15px;"><i class="fas fa-plus"></i> Add Screenshot URL</button>
+
+
+                <label>Keywords:</label>
+                <div id="editKeywordInputContainer">
+                    <!-- Keyword inputs will be populated here -->
+                </div>
+                <button type="button" onclick="addEditKeywordInput()" style="margin-bottom: 15px;"><i class="fas fa-plus"></i> Add Keyword</button>
+
+                <button type="submit">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script>
+        // Firebase Configuration (User) - Use the same config as your main app
+        const firebaseConfig = {
+            apiKey: "AIzaSyC3If51cImJs7Qbo_gsg10z-mINfWKcCyU",
+            authDomain: "wen-24-default-rtdb.firebaseapp.com",
+            databaseURL: "https://wen-24-default-rtdb.firebaseio.com",
+            projectId: "wen-24",
+            storageBucket: "gs://wen-24.firebasestorage.app",
+            appId: "1:290407627139:android:ae8671d7576af9e09b5eb6"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAdminApps();
+        });
+
+        function loadAdminApps() {
+            const adminAppListDiv = document.getElementById('adminAppList');
+            adminAppListDiv.innerHTML = '';
+            const appsRef = database.ref('apps');
+            appsRef.on('value', (snapshot) => {
+                adminAppListDiv.innerHTML = ''; // Clear existing apps
+                if (!snapshot.exists()) {
+                    adminAppListDiv.innerHTML = '<p style="text-align: center; color: var(--text-light); margin-top: 50px;">No apps available in the database.</p>';
+                    return;
+                }
+                snapshot.forEach((childSnapshot) => {
+                    const app = childSnapshot.val();
+                    const appId = childSnapshot.key;
+                    const appCard = `
+                        <div class="admin-app-card">
+                            <div class="app-header">
+                                <img src="${app.logoUrl || 'https://via.placeholder.com/80/6200EE/FFFFFF?text=APP'}" alt="${app.name}">
+                                <div class="app-details">
+                                    <h3>${app.name}</h3>
+                                    <p>Downloads: ${app.downloads || 0}</p>
+                                    <p>Size: ${(app.size / (1024 * 1024)).toFixed(2)} MB</p>
+                                </div>
+                            </div>
+                            <div class="actions">
+                                <button class="edit-btn" onclick="openEditModal('${appId}')"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="delete-btn" onclick="deleteApp('${appId}', '${app.name}')"><i class="fas fa-trash-alt"></i> Delete</button>
+                            </div>
+                        </div>
+                    `;
+                    adminAppListDiv.innerHTML += appCard;
+                });
+            });
+        }
+
+        async function deleteApp(appId, appName) {
+            if (confirm(`Are you sure you want to delete the app "${appName}"? This action cannot be undone.`)) {
+                try {
+                    await database.ref('apps/' + appId).remove();
+                    alert(`App "${appName}" deleted successfully.`);
+                    // UI will automatically update due to `on('value')` listener
+                } catch (error) {
+                    console.error("Error deleting app:", error);
+                    alert("Failed to delete app. Please try again.");
+                }
+            }
+        }
+
+        // --- Edit Modal Functions ---
+        function openEditModal(appId) {
+            const appRef = database.ref('apps/' + appId);
+            appRef.once('value', (snapshot) => {
+                const app = snapshot.val();
+                if (app) {
+                    document.getElementById('editAppId').value = appId;
+                    document.getElementById('editAppName').value = app.name;
+                    document.getElementById('editAppLogoUrl').value = app.logoUrl;
+                    document.getElementById('editAppApkUrl').value = app.apkUrl;
+                    document.getElementById('editAppApkSize').value = (app.size / (1024 * 1024)).toFixed(2); // Convert bytes to MB
+                    document.getElementById('editAppDownloads').value = app.downloads || 0;
+
+                    // Populate screenshot URLs
+                    const screenshotContainer = document.getElementById('editScreenshotUrlContainer');
+                    screenshotContainer.innerHTML = ''; // Clear previous inputs
+                    if (app.screenshots && app.screenshots.length > 0) {
+                        app.screenshots.forEach(url => {
+                            const input = document.createElement('input');
+                            input.type = 'text';
+                            input.className = 'edit-screenshot-url-input';
+                            input.value = url;
+                            input.placeholder = 'Screenshot URL';
+                            screenshotContainer.appendChild(input);
+                        });
+                    }
+                    // Ensure at least one empty input for adding more
+                    addEditScreenshotInput(); // Add an empty one at the end
+
+                    // Populate keywords
+                    const keywordContainer = document.getElementById('editKeywordInputContainer');
+                    keywordContainer.innerHTML = ''; // Clear previous inputs
+                    if (app.keywords && app.keywords.length > 0) {
+                        app.keywords.forEach(keyword => {
+                            const input = document.createElement('input');
+                            input.type = 'text';
+                            input.className = 'edit-keyword-input';
+                            input.value = keyword;
+                            input.placeholder = 'Keyword';
+                            keywordContainer.appendChild(input);
+                        });
+                    }
+                    addEditKeywordInput(); // Add an empty one at the end
+
+                    document.getElementById('editAppModal').style.display = 'flex';
+                }
+            });
+        }
+
+        function closeEditModal() {
+            document.getElementById('editAppModal').style.display = 'none';
+        }
+
+        function addEditScreenshotInput() {
+            const container = document.getElementById('editScreenshotUrlContainer');
+            const currentInputs = container.querySelectorAll('.edit-screenshot-url-input');
+            if (currentInputs.length >= 7) {
+                // alert('You can add a maximum of 7 screenshot URLs.'); // Optional: uncomment for limit
+                return;
+            }
+            const newInput = document.createElement('input');
+            newInput.type = 'text';
+            newInput.className = 'edit-screenshot-url-input';
+            newInput.placeholder = 'Screenshot URL';
+            container.appendChild(newInput);
+        }
+
+        function addEditKeywordInput() {
+            const container = document.getElementById('editKeywordInputContainer');
+            const newInput = document.createElement('input');
+            newInput.type = 'text';
+            newInput.className = 'edit-keyword-input';
+            newInput.placeholder = 'Keyword';
+            container.appendChild(newInput);
+        }
+
+
+        document.getElementById('editAppForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const appId = document.getElementById('editAppId').value;
+            const appName = document.getElementById('editAppName').value.trim();
+            const appLogoUrl = document.getElementById('editAppLogoUrl').value.trim();
+            const appApkUrl = document.getElementById('editAppApkUrl').value.trim();
+            const appApkSize = parseFloat(document.getElementById('editAppApkSize').value.trim());
+            const appDownloads = parseInt(document.getElementById('editAppDownloads').value.trim(), 10);
+
+            const screenshotUrlInputs = document.querySelectorAll('#editScreenshotUrlContainer .edit-screenshot-url-input');
+            const screenshots = Array.from(screenshotUrlInputs)
+                                   .map(input => input.value.trim())
+                                   .filter(Boolean); // Filter out empty strings
+
+            const keywordInputs = document.querySelectorAll('#editKeywordInputContainer .edit-keyword-input');
+            const keywords = Array.from(keywordInputs).map(input => input.value.trim()).filter(Boolean);
+
+            if (screenshots.length < 1 || screenshots.length > 7) {
+                alert('Please provide between 1 and 7 screenshot URLs.');
+                return;
+            }
+
+            try {
+                await database.ref('apps/' + appId).update({
+                    name: appName,
+                    logoUrl: appLogoUrl,
+                    apkUrl: appApkUrl,
+                    size: appApkSize * 1024 * 1024, // Convert MB to bytes
+                    downloads: appDownloads,
+                    screenshots: screenshots,
+                    keywords: keywords
+                });
+                alert('App updated successfully!');
+                closeEditModal();
+                // loadAdminApps() will be triggered by Firebase 'value' event
+            } catch (error) {
+                console.error("Error updating app:", error);
+                alert("Failed to update app. Please try again.");
+            }
+        });
+    </script>
+</body>
+</html>
